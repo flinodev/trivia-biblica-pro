@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Concurso Bíblico</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: white;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .nav-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+      }
+
+      .nav-btn {
+        padding: 12px 24px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+      }
+
+      .nav-btn:hover,
+      .nav-btn.active {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .nav-btn.reset-btn {
+        background: rgba(244, 67, 54, 0.3);
+        border-color: rgba(244, 67, 54, 0.5);
+      }
+
+      .nav-btn.reset-btn:hover {
+        background: rgba(244, 67, 54, 0.5);
+      }
+
+      .page {
+        display: none;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      /* Estilos para la página de juego */
+      .game-container {
+        text-align: center;
+      }
+
+      .participant-selector {
+        margin-bottom: 30px;
+      }
+
+      .participant-selector select {
+        padding: 12px 20px;
+        font-size: 16px;
+        border-radius: 10px;
+        border: none;
+        background: white;
+        color: #333;
+        min-width: 200px;
+      }
+
+      .loading-animation {
+        display: none;
+        text-align: center;
+        margin: 50px 0;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        border-top: 5px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .question-container {
+        display: none;
+        text-align: center;
+      }
+
+      .question {
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .option {
+        padding: 15px 20px;
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 16px;
+      }
+
+      .option:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      .option.correct {
+        background: rgba(76, 175, 80, 0.8);
+        border-color: #4caf50;
+      }
+
+      .option.incorrect {
+        background: rgba(244, 67, 54, 0.8);
+        border-color: #f44336;
+      }
+
+      /* Animaciones de resultado */
+      .result-animation {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+        text-align: center;
+      }
+
+      .success-animation {
+        font-size: 4rem;
+        animation: bounce 1s ease-in-out;
+      }
+
+      .error-animation {
+        font-size: 4rem;
+        animation: shake 0.8s ease-in-out;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translate(-50%, -50%) translateY(0);
+        }
+        40% {
+          transform: translate(-50%, -50%) translateY(-30px);
+        }
+        60% {
+          transform: translate(-50%, -50%) translateY(-15px);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) translateX(0);
+        }
+        10%,
+        30%,
+        50%,
+        70%,
+        90% {
+          transform: translate(-50%, -50%) translateX(-10px);
+        }
+        20%,
+        40%,
+        60%,
+        80% {
+          transform: translate(-50%, -50%) translateX(10px);
+        }
+      }
+
+      /* Estilos para formularios */
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+      }
+
+      .form-group input,
+      .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 16px;
+      }
+
+      .form-group input::placeholder,
+      .form-group textarea::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .btn {
+        padding: 12px 24px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        background: #45a049;
+        transform: translateY(-2px);
+      }
+
+      .btn-danger {
+        background: #f44336;
+      }
+
+      .btn-danger:hover {
+        background: #da190b;
+      }
+
+      /* Estilos para listas */
+      .list-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .list-item-content {
+        flex: 1;
+      }
+
+      .list-item-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .ranking-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .ranking-position {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-right: 20px;
+      }
+
+      .ranking-info {
+        flex: 1;
+      }
+
+      .ranking-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      .ranking-score {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #ffd700;
+      }
+
+      .no-questions {
+        text-align: center;
+        padding: 50px;
+        font-size: 1.2rem;
+        opacity: 0.7;
+      }
+
+      .start-button {
+        padding: 20px 40px;
+        font-size: 1.2rem;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .start-button:hover {
+        background: #45a049;
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Sociedad Juvenil "Caleb"</h1>
+        <h2>🎯 Concurso Bíblico sobre la vida de José</h2>
+        <hr />
+        <div class="nav-buttons" style="margin-top: 20px">
+          <button class="nav-btn active" onclick="showPage('game')">
+            🎮 Jugar
+          </button>
+          <button class="nav-btn" onclick="showPage('questions')">
+            ❓ Administrar Preguntas
+          </button>
+          <button class="nav-btn" onclick="showPage('participants')">
+            👥 Administrar Participantes
+          </button>
+          <button class="nav-btn" onclick="showPage('ranking')">
+            🏆 Ranking
+          </button>
+          <button
+            class="nav-btn"
+            onclick="resetTrivia()"
+            style="
+              background: rgba(244, 67, 54, 0.3);
+              border-color: rgba(244, 67, 54, 0.5);
+            "
+          >
+            🔄 Reiniciar Trivia
+          </button>
+        </div>
+      </div>
+
+      <!-- Página de Juego -->
+      <div id="game" class="page active">
+        <div class="game-container">
+          <div class="participant-selector">
+            <h3>Selecciona un participante:</h3>
+            <select id="participantSelect">
+              <option value="">-- Selecciona un participante --</option>
+            </select>
+          </div>
+
+          <button
+            id="startButton"
+            class="start-button"
+            onclick="startQuestion()"
+          >
+            🎯 Comenzar Pregunta
+          </button>
+
+          <div id="loadingAnimation" class="loading-animation">
+            <div class="spinner"></div>
+            <p>Seleccionando pregunta aleatoria...</p>
+          </div>
+
+          <div id="questionContainer" class="question-container">
+            <div id="questionText" class="question"></div>
+            <div id="optionsContainer" class="options"></div>
+          </div>
+
+          <div id="noQuestions" class="no-questions" style="display: none">
+            <h3>¡Felicidades! 🎉</h3>
+            <p>Has respondido correctamente todas las preguntas disponibles.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Página de Administración de Preguntas -->
+      <div id="questions" class="page">
+        <h2>📝 Administrar Preguntas</h2>
+
+        <div class="form-group">
+          <label for="questionInput">Pregunta:</label>
+          <textarea
+            id="questionInput"
+            rows="3"
+            placeholder="Escribe tu pregunta aquí..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="option1">Opción 1:</label>
+          <input type="text" id="option1" placeholder="Primera opción" />
+        </div>
+
+        <div class="form-group">
+          <label for="option2">Opción 2:</label>
+          <input type="text" id="option2" placeholder="Segunda opción" />
+        </div>
+
+        <div class="form-group">
+          <label for="option3">Opción 3 (opcional):</label>
+          <input type="text" id="option3" placeholder="Tercera opción" />
+        </div>
+
+        <div class="form-group">
+          <label for="option4">Opción 4 (opcional):</label>
+          <input type="text" id="option4" placeholder="Cuarta opción" />
+        </div>
+
+        <div class="form-group">
+          <label for="correctAnswer">Respuesta Correcta:</label>
+          <select id="correctAnswer">
+            <option value="1">Opción 1</option>
+            <option value="2">Opción 2</option>
+            <option value="3">Opción 3</option>
+            <option value="4">Opción 4</option>
+          </select>
+        </div>
+
+        <button class="btn" onclick="addQuestion()">➕ Agregar Pregunta</button>
+
+        <div id="questionsList" style="margin-top: 30px"></div>
+      </div>
+
+      <!-- Página de Administración de Participantes -->
+      <div id="participants" class="page">
+        <h2>👥 Administrar Participantes</h2>
+
+        <div class="form-group">
+          <label for="participantName">Nombre del Participante:</label>
+          <input
+            type="text"
+            id="participantName"
+            placeholder="Ingresa el nombre del participante"
+          />
+        </div>
+
+        <button class="btn" onclick="addParticipant()">
+          ➕ Agregar Participante
+        </button>
+
+        <div id="participantsList" style="margin-top: 30px"></div>
+      </div>
+
+      <!-- Página de Ranking -->
+      <div id="ranking" class="page">
+        <h2>🏆 Ranking de Participantes</h2>
+        <div id="rankingList"></div>
+      </div>
+    </div>
+
+    <!-- Animaciones de Resultado -->
+    <div id="resultAnimation" class="result-animation">
+      <div
+        id="successAnimation"
+        class="success-animation"
+        style="display: none"
+      >
+        🎉 ¡Correcto! 🎉
+      </div>
+      <div id="errorAnimation" class="error-animation" style="display: none">
+        ❌ Incorrecto ❌
+      </div>
+    </div>
+
+    <script>
+      // Variables globales
+      let currentQuestion = null;
+      let selectedParticipant = null;
+
+      // Inicialización
+      document.addEventListener("DOMContentLoaded", function () {
+        loadData();
+        updateParticipantSelect();
+        displayQuestions();
+        displayParticipants();
+        displayRanking();
+      });
+
+      // Gestión de datos en localStorage
+      function saveData() {
+        const data = {
+          questions: getQuestions(),
+          participants: getParticipants(),
+          answeredQuestions: getAnsweredQuestions(),
+        };
+        localStorage.setItem("triviaData", JSON.stringify(data));
+      }
+
+      function loadData() {
+        const data = localStorage.getItem("triviaData");
+        if (!data) {
+          // Datos iniciales de ejemplo
+          const initialData = {
+            questions: [
+              {
+                id: 1,
+                question:
+                  "¿Qué edad tenía José cuando apacentaba las ovejas de su padre?",
+                options: ["15 años", "17 años", "20 años", "18 años"],
+                correct: 2,
+              },
+              {
+                id: 2,
+                question: "¿Por qué los hermanos de José lo aborrecían?",
+                options: [
+                  "Porque era el más inteligente",
+                  "Porque era el más trabajador",
+                  "Porque lo amaba más que a ellos",
+                  "Porque tenía dones especiales",
+                ],
+                correct: 3,
+              },
+              {
+                id: 3,
+                question: "¿Cuál fue el primer sueño de José?",
+                options: [
+                  "En medio del campo atábamos manojos y el de José estaba derecho y los demás se inclinaban a él",
+                  "Veía animales que se inclinaban ante él",
+                  "Subía una escalera hacia el cielo",
+                  "Caminaba sobre las aguas",
+                ],
+                correct: 1,
+              },
+              {
+                id: 4,
+                question: "¿Cuál fue el segundo sueño de José?",
+                options: [
+                  "Doce árboles se inclinaban ante él",
+                  "El sol y la luna y once estrellas se inclinaban hacia mí",
+                  "Veía ríos que corrían hacia él",
+                  "Animales del campo lo seguían",
+                ],
+                correct: 2,
+              },
+              {
+                id: 5,
+                question:
+                  "¿En qué lugar apacentaban las ovejas los hermanos de José?",
+                options: ["Beerseba", "Hebrón", "Sichem", "Canaán"],
+                correct: 3,
+              },
+              {
+                id: 6,
+                question:
+                  "¿De qué lugar salió José cuando su padre lo envió a mirar cómo estaban sus hermanos?",
+                options: [
+                  "De Beerseba",
+                  "De Jerusalén",
+                  "De Sichem",
+                  "Del valle de Hebrón",
+                ],
+                correct: 4,
+              },
+              {
+                id: 7,
+                question:
+                  "¿En qué lugar encontró José a sus hermanos cuando apacentaban las ovejas?",
+                options: ["Sichem", "Dotán", "Hebrón", "Galaad"],
+                correct: 2,
+              },
+              {
+                id: 8,
+                question:
+                  "¿Al mirar a José sus hermanos qué idea proyectaron contra él?",
+                options: [
+                  "Venderlo como esclavo",
+                  "Enviarlo lejos",
+                  "Matarlo",
+                  "Encerrarlo",
+                ],
+                correct: 3,
+              },
+              {
+                id: 9,
+                question:
+                  "¿Cuál fue el hermano de José que lo libró de la muerte?",
+                options: ["Judá", "Leví", "Rubén", "Simeón"],
+                correct: 3,
+              },
+              {
+                id: 10,
+                question:
+                  "¿Cuál hermano de José fue el de la idea de venderlo?",
+                options: ["Judá", "Rubén", "Leví", "Benjamín"],
+                correct: 1,
+              },
+              {
+                id: 11,
+                question: "¿A qué grupo de personas vendieron a José?",
+                options: ["Egipcios", "Filisteos", "Ismaelitas", "Madianitas"],
+                correct: 3,
+              },
+              {
+                id: 12,
+                question: "¿Por cuánto vendieron a José?",
+                options: [
+                  "30 piezas de plata",
+                  "15 piezas de plata",
+                  "25 piezas de plata",
+                  "20 piezas de plata",
+                ],
+                correct: 4,
+              },
+              {
+                id: 13,
+                question: "¿Qué hicieron con la ropa de José?",
+                options: [
+                  "La quemaron",
+                  "La tiñeron de sangre",
+                  "La enterraron",
+                  "La vendieron",
+                ],
+                correct: 2,
+              },
+              {
+                id: 14,
+                question:
+                  "¿Qué razón le dieron al padre de José respecto a su desaparición?",
+                options: [
+                  "Se perdió en el desierto",
+                  "Se fue con mercaderes",
+                  "Cayó en un pozo",
+                  "Una mala bestia le devoró",
+                ],
+                correct: 4,
+              },
+              {
+                id: 15,
+                question: "¿Qué puesto ocupaba Potifar en Egipto?",
+                options: [
+                  "Capitán de los de la guardia",
+                  "Sacerdote principal",
+                  "Consejero del faraón",
+                  "Gobernador de provincia",
+                ],
+                correct: 1,
+              },
+              {
+                id: 16,
+                question: "¿Quién compró a José en Egipto?",
+                options: [
+                  "El faraón",
+                  "Potifar",
+                  "Un mercader",
+                  "Un sacerdote",
+                ],
+                correct: 2,
+              },
+              {
+                id: 17,
+                question:
+                  "¿Por qué causa José se hizo mayordomo en la casa de Potifar?",
+                options: [
+                  "Por su inteligencia natural",
+                  "Por su experiencia previa",
+                  "Porque Jehová era con él",
+                  "Por recomendación de otros",
+                ],
+                correct: 3,
+              },
+              {
+                id: 18,
+                question:
+                  "¿Cuál fue la expresión de José cuando fue invitado a pecar contra Jehová?",
+                options: [
+                  "No puedo hacer esto",
+                  "Mi señor me lo ha prohibido",
+                  "Esto traería consecuencias",
+                  "¿Cómo pues haría yo este grande mal y pecaría contra Dios?",
+                ],
+                correct: 4,
+              },
+              {
+                id: 19,
+                question:
+                  "¿Cuál fue el precio que pagó José por no dormir con la esposa de Potifar?",
+                options: [
+                  "El destierro",
+                  "La cárcel",
+                  "Perder su puesto",
+                  "Ser vendido nuevamente",
+                ],
+                correct: 2,
+              },
+              {
+                id: 20,
+                question:
+                  "¿Qué oficio tenían los dos eunucos que llegaron a la cárcel donde se encontraba José?",
+                options: [
+                  "Escriba y mayordomo",
+                  "Guardia y cocinero",
+                  "Copero y panadero",
+                  "Músico y copero",
+                ],
+                correct: 3,
+              },
+              {
+                id: 21,
+                question:
+                  "¿Cuál fue la declaración del sueño del copero en la cárcel?",
+                options: [
+                  "En 7 días sería liberado",
+                  "A los 3 días sería restituido en su puesto",
+                  "Al mes volvería al palacio",
+                  "En una semana sería perdonado",
+                ],
+                correct: 2,
+              },
+              {
+                id: 22,
+                question:
+                  "¿Cuál fue la declaración del sueño del panadero en la cárcel?",
+                options: [
+                  "Al cabo de 3 días faraón quitará la cabeza de ti y te hará colgar en una horca y las aves comerán tu carne",
+                  "Sería liberado en una semana",
+                  "Moriría de enfermedad",
+                  "Sería desterrado para siempre",
+                ],
+                correct: 1,
+              },
+              {
+                id: 23,
+                question:
+                  "¿Cuál fue la petición de José al copero cuando estaban en la cárcel?",
+                options: [
+                  "Lleva un mensaje a mi familia",
+                  "Ayúdame a escapar de aquí",
+                  "Uses conmigo de misericordia y hagas mención de mí a faraón",
+                  "Consigue un abogado para mí",
+                ],
+                correct: 3,
+              },
+              {
+                id: 24,
+                question:
+                  "¿Después de que se cumpliera la interpretación de los sueños de los eunucos en la cárcel cuánto tiempo tardó José en prisión?",
+                options: ["1 año", "3 años", "2 años", "6 meses"],
+                correct: 3,
+              },
+              {
+                id: 25,
+                question:
+                  "¿Dónde se encontraba faraón dentro de los sueños que tuvo?",
+                options: [
+                  "En su palacio",
+                  "En el campo",
+                  "Junto al río",
+                  "En el templo",
+                ],
+                correct: 3,
+              },
+              {
+                id: 26,
+                question: "¿Cuál fue el primer sueño de faraón?",
+                options: [
+                  "7 camellos y 7 ovejas",
+                  "7 vacas gordas y 7 vacas de enjutada carne",
+                  "7 árboles secos y 7 verdes",
+                  "7 águilas y 7 palomas",
+                ],
+                correct: 2,
+              },
+              {
+                id: 27,
+                question: "¿Cuál fue el segundo sueño de faraón?",
+                options: [
+                  "7 ríos secos y 7 con agua",
+                  "7 montañas altas y 7 bajas",
+                  "7 espigas llenas y 7 espigas menudas",
+                  "7 ciudades grandes y 7 pequeñas",
+                ],
+                correct: 3,
+              },
+              {
+                id: 28,
+                question: "¿Por qué causa sacaron a José de la cárcel?",
+                options: [
+                  "Por buena conducta",
+                  "Para que declarara los sueños a faraón y porque el copero se acordó de él",
+                  "Por cumplir su sentencia",
+                  "Por intervención de Potifar",
+                ],
+                correct: 2,
+              },
+              {
+                id: 29,
+                question:
+                  "¿Cuando faraón le dijo a José que le interpretara los sueños, qué contestó José a faraón?",
+                options: [
+                  "Yo puedo interpretarlos",
+                  "Necesito tiempo para pensarlo",
+                  "He estudiado estos temas",
+                  "No está en mí, Dios será el que responda paz a faraón",
+                ],
+                correct: 4,
+              },
+              {
+                id: 30,
+                question:
+                  "¿Cuál fue la interpretación de los sueños de faraón?",
+                options: [
+                  "7 años de paz y 7 de guerra",
+                  "7 años de abundancia y 7 años de hambre",
+                  "7 años de lluvia y 7 de sequía",
+                  "7 años de prosperidad y 7 de pobreza",
+                ],
+                correct: 2,
+              },
+              {
+                id: 31,
+                question:
+                  "¿Cuál fue la solución que dio José al rey faraón en respuesta a sus sueños?",
+                options: [
+                  "Construir graneros",
+                  "Quintar la tierra",
+                  "Buscar nuevas tierras",
+                  "Comerciar con otros países",
+                ],
+                correct: 2,
+              },
+              {
+                id: 32,
+                question:
+                  "¿Qué cualidades encontró faraón para poner a José sobre todo el país de Egipto?",
+                options: [
+                  "Fuerza y valor",
+                  "Honestidad y lealtad",
+                  "Experiencia y conocimiento",
+                  "Entendimiento y sabiduría",
+                ],
+                correct: 4,
+              },
+              {
+                id: 33,
+                question: "¿Qué nombre le puso faraón a José?",
+                options: [
+                  "Adon-bezek",
+                  "Zaphnath-paaneah",
+                  "Melquisedec",
+                  "Abimélec",
+                ],
+                correct: 2,
+              },
+              {
+                id: 34,
+                question:
+                  "¿Cuál es el significado del nombre que faraón le puso a José?",
+                options: [
+                  "Sabio del reino",
+                  "Consejero real",
+                  "Declarador de lo oculto",
+                  "Intérprete de sueños",
+                ],
+                correct: 3,
+              },
+              {
+                id: 35,
+                question:
+                  "¿De qué edad era José cuando fue declarado gobernador de todo Egipto?",
+                options: ["25 años", "35 años", "28 años", "30 años"],
+                correct: 4,
+              },
+              {
+                id: 36,
+                question: "¿Cuántos hijos le nacieron a José?",
+                options: ["3", "2", "1", "4"],
+                correct: 2,
+              },
+              {
+                id: 37,
+                question: "¿Cuál fue el nombre de los hijos de José?",
+                options: [
+                  "Rubén y Simeón",
+                  "Manasés y Efraín",
+                  "Judá y Leví",
+                  "Gad y Aser",
+                ],
+                correct: 2,
+              },
+              {
+                id: 38,
+                question:
+                  "¿Cuando el padre de José se da cuenta que hay alimentos en Egipto, a cuántos de sus hermanos envió a comprar alimentos?",
+                options: ["11", "9", "10", "12"],
+                correct: 3,
+              },
+              {
+                id: 39,
+                question:
+                  "¿Quién de los hermanos de José no fue a comprar alimentos a Egipto, sino que quedó en casa?",
+                options: ["Rubén", "Benjamín", "Judá", "Leví"],
+                correct: 2,
+              },
+              {
+                id: 40,
+                question:
+                  "¿Cuál de los hermanos de José quedó prisionero en Egipto cuando fueron a comprar alimentos?",
+                options: ["Rubén", "Leví", "Simeón", "Judá"],
+                correct: 3,
+              },
+              {
+                id: 41,
+                question:
+                  "¿Qué cantidad de dinero cobró José por el alimento que sus hermanos le fueron a comprar?",
+                options: [
+                  "El precio normal",
+                  "Les regresó el dinero",
+                  "La mitad del precio",
+                  "El doble del precio",
+                ],
+                correct: 2,
+              },
+              {
+                id: 42,
+                question: "¿Cómo se llamaba la esposa de José?",
+                options: ["Rebeca", "Asenat", "Raquel", "Lea"],
+                correct: 2,
+              },
+              {
+                id: 43,
+                question:
+                  "¿Qué pasaría al hermano de José en cuyo costal encontraran la copa de plata?",
+                options: [
+                  "Sería esclavo",
+                  "Pagaría una multa",
+                  "Moriría",
+                  "Sería desterrado",
+                ],
+                correct: 3,
+              },
+              {
+                id: 44,
+                question:
+                  "¿Cuando José se da a conocer a sus hermanos y les pregunta por su padre, por qué no le respondieron?",
+                options: [
+                  "No lo reconocieron",
+                  "Estaban turbados",
+                  "Tenían miedo",
+                  "Estaban confundidos",
+                ],
+                correct: 2,
+              },
+              {
+                id: 45,
+                question: "¿Por qué no tomó venganza José con sus hermanos?",
+                options: [
+                  "Los perdonó por amor",
+                  "Entendió que era un plan de Dios para preservación de vida",
+                  "No quería causar problemas",
+                  "Era una persona pacífica",
+                ],
+                correct: 2,
+              },
+              {
+                id: 46,
+                question:
+                  "¿Cuando se regresan los hermanos de José con alimentos hacia Canaán, cuántas piezas de plata le dio a su hermano Benjamín?",
+                options: [
+                  "200 piezas de plata",
+                  "100 piezas de plata",
+                  "300 piezas de plata",
+                  "400 piezas de plata",
+                ],
+                correct: 3,
+              },
+              {
+                id: 47,
+                question:
+                  "¿Cuando los hermanos de José llegan a Canaán y le dan la noticia a su padre que habían encontrado a José, cuál fue el impacto de Jacob?",
+                options: [
+                  "Se alegró mucho",
+                  "No les creyó",
+                  "Su corazón se desmayó",
+                  "Se enojó con ellos",
+                ],
+                correct: 3,
+              },
+            ],
+            participants: [
+              { id: 1, name: "Abigail Velazquez", score: 0 },
+              { id: 2, name: "Amissadai Velzquez", score: 0 },
+              { id: 3, name: "Asher Morgan", score: 0 },
+              { id: 4, name: "Cristina Santiago", score: 0 },
+              { id: 5, name: "Eliam Cervantes", score: 0 },
+              { id: 6, name: "Esteban Cervantes", score: 0 },
+              { id: 7, name: "Felipe Narciso", score: 0 },
+              { id: 8, name: "Ismael Velzquez", score: 0 },
+              { id: 9, name: "Jaaziel Pérez", score: 0 },
+              { id: 10, name: "Luis Narciso", score: 0 },
+              { id: 11, name: "Nancy Vargas", score: 0 },
+              { id: 12, name: "Natanel Narciso", score: 0 },
+              { id: 13, name: "Samuel Velazquez", score: 0 },
+              { id: 14, name: "Sarai del Angel", score: 0 },
+              { id: 15, name: "Simeon Cuellar", score: 0 },
+              { id: 16, name: "Valeria Cervantes", score: 0 },
+              { id: 17, name: "Valeria Narciso", score: 0 },
+              { id: 18, name: "Wendy Gonzalez", score: 0 },
+              { id: 19, name: "Yovani Pérez", score: 0 },
+            ],
+            answeredQuestions: [],
+          };
+          localStorage.setItem("triviaData", JSON.stringify(initialData));
+        }
+      }
+
+      function getQuestions() {
+        const data = JSON.parse(localStorage.getItem("triviaData") || "{}");
+        return data.questions || [];
+      }
+
+      function getParticipants() {
+        const data = JSON.parse(localStorage.getItem("triviaData") || "{}");
+        return data.participants || [];
+      }
+
+      function getAnsweredQuestions() {
+        const data = JSON.parse(localStorage.getItem("triviaData") || "{}");
+        return data.answeredQuestions || [];
+      }
+
+      // Navegación entre páginas
+      function showPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((page) => page.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+
+        document.getElementById(pageId).classList.add("active");
+        event.target.classList.add("active");
+
+        if (pageId === "ranking") {
+          displayRanking();
+        }
+      }
+
+      // Funcionalidad del juego
+      function startQuestion() {
+        selectedParticipant =
+          document.getElementById("participantSelect").value;
+
+        if (!selectedParticipant) {
+          alert("Por favor selecciona un participante");
+          return;
+        }
+
+        const availableQuestions = getAvailableQuestions();
+
+        if (availableQuestions.length === 0) {
+          document.getElementById("startButton").style.display = "none";
+          document.getElementById("noQuestions").style.display = "block";
+          return;
+        }
+
+        // Mostrar animación de carga
+        document.getElementById("startButton").style.display = "none";
+        document.getElementById("loadingAnimation").style.display = "block";
+        document.getElementById("questionContainer").style.display = "none";
+
+        // Simular selección aleatoria
+        setTimeout(() => {
+          const randomIndex = Math.floor(
+            Math.random() * availableQuestions.length
+          );
+          currentQuestion = availableQuestions[randomIndex];
+          displayQuestion();
+        }, 2000);
+      }
+
+      function getAvailableQuestions() {
+        const questions = getQuestions();
+        const answered = getAnsweredQuestions();
+        return questions.filter(
+          (q) => !answered.some((a) => a.questionId === q.id)
+        );
+      }
+
+      function displayQuestion() {
+        document.getElementById("loadingAnimation").style.display = "none";
+        document.getElementById("questionContainer").style.display = "block";
+
+        document.getElementById("questionText").textContent =
+          currentQuestion.question;
+
+        const optionsContainer = document.getElementById("optionsContainer");
+        optionsContainer.innerHTML = "";
+
+        currentQuestion.options.forEach((option, index) => {
+          if (option.trim() !== "") {
+            const optionDiv = document.createElement("div");
+            optionDiv.className = "option";
+            optionDiv.textContent = option;
+            optionDiv.onclick = () => selectAnswer(index + 1);
+            optionsContainer.appendChild(optionDiv);
+          }
+        });
+      }
+
+      function selectAnswer(selectedOption) {
+        const options = document.querySelectorAll(".option");
+        const isCorrect = selectedOption === currentQuestion.correct;
+
+        // Solo mostrar la opción seleccionada como correcta o incorrecta
+        options.forEach((option, index) => {
+          if (index + 1 === selectedOption) {
+            if (isCorrect) {
+              option.classList.add("correct");
+            } else {
+              option.classList.add("incorrect");
+            }
+          }
+          option.onclick = null; // Deshabilitar clics
+        });
+
+        // Mostrar animación
+        setTimeout(() => {
+          showResultAnimation(isCorrect);
+
+          if (isCorrect) {
+            recordCorrectAnswer();
+          }
+
+          // Resetear después de la animación
+          setTimeout(() => {
+            resetGame();
+          }, 2000);
+        }, 1000);
+      }
+
+      function showResultAnimation(isCorrect) {
+        const resultAnimation = document.getElementById("resultAnimation");
+        const successAnimation = document.getElementById("successAnimation");
+        const errorAnimation = document.getElementById("errorAnimation");
+
+        resultAnimation.style.display = "block";
+
+        if (isCorrect) {
+          successAnimation.style.display = "block";
+          errorAnimation.style.display = "none";
+        } else {
+          successAnimation.style.display = "none";
+          errorAnimation.style.display = "block";
+        }
+
+        setTimeout(() => {
+          resultAnimation.style.display = "none";
+        }, 2000);
+      }
+
+      function recordCorrectAnswer() {
+        const data = JSON.parse(localStorage.getItem("triviaData"));
+
+        // Registrar pregunta respondida
+        data.answeredQuestions.push({
+          questionId: currentQuestion.id,
+          participantId: parseInt(selectedParticipant),
+        });
+
+        // Incrementar puntuación del participante
+        const participant = data.participants.find(
+          (p) => p.id === parseInt(selectedParticipant)
+        );
+        if (participant) {
+          participant.score += 1;
+        }
+
+        localStorage.setItem("triviaData", JSON.stringify(data));
+      }
+
+      function resetGame() {
+        document.getElementById("questionContainer").style.display = "none";
+        document.getElementById("startButton").style.display = "block";
+        currentQuestion = null;
+      }
+
+      // Gestión de preguntas
+      function addQuestion() {
+        const questionText = document
+          .getElementById("questionInput")
+          .value.trim();
+        const option1 = document.getElementById("option1").value.trim();
+        const option2 = document.getElementById("option2").value.trim();
+        const option3 = document.getElementById("option3").value.trim();
+        const option4 = document.getElementById("option4").value.trim();
+        const correctAnswer = parseInt(
+          document.getElementById("correctAnswer").value
+        );
+
+        if (!questionText || !option1 || !option2) {
+          alert(
+            "Por favor completa al menos la pregunta y las primeras dos opciones"
+          );
+          return;
+        }
+
+        const data = JSON.parse(localStorage.getItem("triviaData"));
+        const newQuestion = {
+          id: Date.now(),
+          question: questionText,
+          options: [option1, option2, option3, option4],
+          correct: correctAnswer,
+        };
+
+        data.questions.push(newQuestion);
+        localStorage.setItem("triviaData", JSON.stringify(data));
+
+        // Limpiar formulario
+        document.getElementById("questionInput").value = "";
+        document.getElementById("option1").value = "";
+        document.getElementById("option2").value = "";
+        document.getElementById("option3").value = "";
+        document.getElementById("option4").value = "";
+        document.getElementById("correctAnswer").value = "1";
+
+        displayQuestions();
+      }
+
+      function deleteQuestion(questionId) {
+        if (confirm("¿Estás seguro de que quieres eliminar esta pregunta?")) {
+          const data = JSON.parse(localStorage.getItem("triviaData"));
+          data.questions = data.questions.filter((q) => q.id !== questionId);
+          localStorage.setItem("triviaData", JSON.stringify(data));
+          displayQuestions();
+        }
+      }
+
+      function displayQuestions() {
+        const questions = getQuestions();
+        const container = document.getElementById("questionsList");
+        container.innerHTML = "";
+
+        if (questions.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; opacity: 0.7;">No hay preguntas agregadas.</p>';
+          return;
+        }
+
+        questions.forEach((question) => {
+          const questionDiv = document.createElement("div");
+          questionDiv.className = "list-item";
+
+          const optionsText = question.options
+            .filter((opt) => opt.trim() !== "")
+            .map((opt, index) => `${index + 1}. ${opt}`)
+            .join(" | ");
+
+          questionDiv.innerHTML = `
+                    <div class="list-item-content">
+                        <strong>${question.question}</strong><br>
+                        <small>${optionsText}</small><br>
+                        <small style="color: #4caf50;">Respuesta correcta: Opción ${question.correct}</small>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-danger" onclick="deleteQuestion(${question.id})">🗑️ Eliminar</button>
+                    </div>
+                `;
+          container.appendChild(questionDiv);
+        });
+      }
+
+      // Gestión de participantes
+      function addParticipant() {
+        const name = document.getElementById("participantName").value.trim();
+
+        if (!name) {
+          alert("Por favor ingresa un nombre");
+          return;
+        }
+
+        const data = JSON.parse(localStorage.getItem("triviaData"));
+        const newParticipant = {
+          id: Date.now(),
+          name: name,
+          score: 0,
+        };
+
+        data.participants.push(newParticipant);
+        localStorage.setItem("triviaData", JSON.stringify(data));
+
+        document.getElementById("participantName").value = "";
+        displayParticipants();
+        updateParticipantSelect();
+      }
+
+      function deleteParticipant(participantId) {
+        if (
+          confirm("¿Estás seguro de que quieres eliminar este participante?")
+        ) {
+          const data = JSON.parse(localStorage.getItem("triviaData"));
+          data.participants = data.participants.filter(
+            (p) => p.id !== participantId
+          );
+          data.answeredQuestions = data.answeredQuestions.filter(
+            (a) => a.participantId !== participantId
+          );
+          localStorage.setItem("triviaData", JSON.stringify(data));
+          displayParticipants();
+          updateParticipantSelect();
+        }
+      }
+
+      function displayParticipants() {
+        const participants = getParticipants();
+        const container = document.getElementById("participantsList");
+        container.innerHTML = "";
+
+        if (participants.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; opacity: 0.7;">No hay participantes agregados.</p>';
+          return;
+        }
+
+        participants.forEach((participant) => {
+          const participantDiv = document.createElement("div");
+          participantDiv.className = "list-item";
+          participantDiv.innerHTML = `
+                    <div class="list-item-content">
+                        <strong>${participant.name}</strong><br>
+                        <small>Puntuación: ${participant.score} puntos</small>
+                    </div>
+                    <div class="list-item-actions">
+                        <button class="btn btn-danger" onclick="deleteParticipant(${participant.id})">🗑️ Eliminar</button>
+                    </div>
+                `;
+          container.appendChild(participantDiv);
+        });
+      }
+
+      function updateParticipantSelect() {
+        const participants = getParticipants();
+        const select = document.getElementById("participantSelect");
+        select.innerHTML =
+          '<option value="">-- Selecciona un participante --</option>';
+
+        participants.forEach((participant) => {
+          const option = document.createElement("option");
+          option.value = participant.id;
+          option.textContent = participant.name;
+          select.appendChild(option);
+        });
+      }
+
+      // Función para reiniciar la trivia
+      function resetTrivia() {
+        const confirmReset = confirm(
+          "¿Estás seguro de que quieres reiniciar la trivia?\n\n" +
+            "Esto eliminará:\n" +
+            "• Todos los puntajes de participantes\n" +
+            "• El historial de preguntas respondidas\n\n" +
+            "Los participantes y preguntas se mantendrán intactos."
+        );
+
+        if (confirmReset) {
+          const data = JSON.parse(localStorage.getItem("triviaData"));
+
+          // Resetear puntajes de participantes a 0
+          data.participants = data.participants.map((participant) => ({
+            ...participant,
+            score: 0,
+          }));
+
+          // Limpiar historial de preguntas respondidas
+          data.answeredQuestions = [];
+
+          // Guardar datos actualizados
+          localStorage.setItem("triviaData", JSON.stringify(data));
+
+          // Actualizar todas las vistas
+          displayParticipants();
+          displayRanking();
+
+          // Resetear el juego si estaba en progreso
+          resetGame();
+
+          // Ocultar mensaje de "no hay preguntas" si estaba visible
+          document.getElementById("noQuestions").style.display = "none";
+
+          alert(
+            "¡Trivia reiniciada exitosamente! 🎯\n\nTodos los participantes ahora tienen 0 puntos y todas las preguntas están disponibles nuevamente."
+          );
+        }
+      }
+      // Ranking
+      function displayRanking() {
+        const participants = getParticipants();
+        const container = document.getElementById("rankingList");
+        container.innerHTML = "";
+
+        if (participants.length === 0) {
+          container.innerHTML =
+            '<p style="text-align: center; opacity: 0.7;">No hay participantes para mostrar en el ranking.</p>';
+          return;
+        }
+
+        // Ordenar participantes por puntuación
+        const sortedParticipants = participants.sort(
+          (a, b) => b.score - a.score
+        );
+
+        sortedParticipants.forEach((participant, index) => {
+          const rankingDiv = document.createElement("div");
+          rankingDiv.className = "ranking-item";
+
+          let medal = "";
+          if (index === 0) medal = "🥇";
+          else if (index === 1) medal = "🥈";
+          else if (index === 2) medal = "🥉";
+          else medal = `#${index + 1}`;
+
+          rankingDiv.innerHTML = `
+                    <div class="ranking-position">${medal}</div>
+                    <div class="ranking-info">
+                        <div class="ranking-name">${participant.name}</div>
+                    </div>
+                    <div class="ranking-score">${participant.score}</div>
+                `;
+          container.appendChild(rankingDiv);
+        });
+      }
+    </script>
+  </body>
+</html>
