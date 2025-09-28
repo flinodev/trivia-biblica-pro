@@ -181,54 +181,59 @@
         transform: translate(-50%, -50%);
         z-index: 1000;
         text-align: center;
+        pointer-events: none;
       }
 
       .success-animation {
         font-size: 4rem;
         animation: bounce 1s ease-in-out;
+        text-align: center;
+        position: relative;
       }
 
       .error-animation {
         font-size: 4rem;
         animation: shake 0.8s ease-in-out;
+        text-align: center;
+        position: relative;
       }
-
+      
       @keyframes bounce {
         0%,
         20%,
         50%,
         80%,
         100% {
-          transform: translate(-50%, -50%) translateY(0);
+          transform: translateY(0);
         }
         40% {
-          transform: translate(-50%, -50%) translateY(-30px);
+          transform: translateY(-30px);
         }
         60% {
-          transform: translate(-50%, -50%) translateY(-15px);
+          transform: translateY(-15px);
         }
       }
 
       @keyframes shake {
         0%,
         100% {
-          transform: translate(-50%, -50%) translateX(0);
+          transform: translateX(0);
         }
         10%,
         30%,
         50%,
         70%,
         90% {
-          transform: translate(-50%, -50%) translateX(-10px);
+          transform: translateX(-10px);
         }
         20%,
         40%,
         60%,
         80% {
-          transform: translate(-50%, -50%) translateX(10px);
+          transform: translateX(10px);
         }
       }
-
+      
       /* Estilos para formularios */
       .form-group {
         margin-bottom: 20px;
